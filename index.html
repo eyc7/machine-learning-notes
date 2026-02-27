@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Notebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0a0c10;
+    --bg-secondary: #10131a;
+    --bg-card: #141820;
+    --bg-card-hover: #1a1f2a;
+    --bg-code: #0d1017;
+    --border: #1e2433;
+    --border-active: #3b82f6;
+    --text-primary: #e8ecf4;
+    --text-secondary: #8892a8;
+    --text-muted: #555f75;
+    --accent: #60a5fa;
+    --accent-dim: #2563eb;
+    --accent-glow: rgba(96, 165, 250, 0.12);
+    --green: #34d399;
+    --orange: #fb923c;
+    --pink: #f472b6;
+    --purple: #a78bfa;
+    --yellow: #fbbf24;
+    --sidebar-w: 280px;
+    --header-h: 64px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ---- HEADER ---- */
+  .header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--header-h);
+    background: rgba(10, 12, 16, 0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    padding: 0 32px;
+    justify-content: space-between;
+  }
+
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .header-logo .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 14px;
+    color: #fff;
+  }
+
+  .header-logo h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+  }
+
+  .header-logo h1 span {
+    color: var(--accent);
+  }
+
+  .header-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .menu-toggle {
+    display: none;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-secondary);
+    padding: 8px;
+    cursor: pointer;
+  }
+
+  /* ---- SIDEBAR ---- */
+  .sidebar {
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    width: var(--sidebar-w);
+    height: calc(100vh - var(--header-h));
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 24px 0;
+    z-index: 90;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .sidebar-section {
+    padding: 0 20px;
+    margin-bottom: 28px;
+  }
+
+  .sidebar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1.8px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    padding-left: 12px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 400;
+    position: relative;
+  }
+
+  .nav-item:hover {
+    background: var(--accent-glow);
+    color: var(--text-primary);
+  }
+
+  .nav-item.active {
+    background: var(--accent-glow);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: -20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 20px;
+    background: var(--accent);
+    border-radius: 0 3px 3px 0;
+  }
+
+  .nav-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .nav-item[data-algo="logistic"] .nav-dot { background: var(--accent); }
+  .nav-item[data-algo="linear"] .nav-dot { background: var(--green); }
+  .nav-item[data-algo="knn"] .nav-dot { background: var(--orange); }
+  .nav-item[data-algo="decision-tree"] .nav-dot { background: var(--pink); }
+  .nav-item[data-algo="neural-network"] .nav-dot { background: var(--purple); }
+
+  /* ---- MAIN ---- */
+  .main {
+    margin-left: var(--sidebar-w);
+    margin-top: var(--header-h);
+    min-height: calc(100vh - var(--header-h));
+  }
+
+  /* ---- HERO ---- */
+  .hero {
+    padding: 80px 60px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    background: var(--accent-glow);
+    border: 1px solid rgba(96, 165, 250, 0.2);
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+  }
+
+  .hero h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px;
+    font-weight: 400;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    max-width: 600px;
+  }
+
+  .hero p {
+    font-size: 17px;
+    color: var(--text-secondary);
+    max-width: 520px;
+    line-height: 1.8;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .stat-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ---- SECTIONS ---- */
+  .content-area {
+    padding: 0 60px 80px;
+  }
+
+  .algo-section {
+    margin-bottom: 64px;
+    scroll-margin-top: calc(var(--header-h) + 24px);
+    animation: fadeUp 0.6s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .algo-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .algo-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .algo-header h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    font-weight: 400;
+  }
+
+  .algo-type {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  /* Tab system */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--bg-secondary);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 24px;
+    width: fit-content;
+  }
+
+  .tab-btn {
+    padding: 8px 20px;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.3px;
+  }
+
+  .tab-btn:hover { color: var(--text-secondary); }
+
+  .tab-btn.active {
+    background: var(--bg-card);
+    color: var(--accent);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  .tab-content {
+    display: none;
+  }
+
+  .tab-content.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Note cards */
+  .note-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .note-card:hover {
+    border-color: rgba(96, 165, 250, 0.2);
+  }
+
+  .note-card h4 {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--text-primary);
+  }
+
+  .note-card p, .note-card li {
+    font-size: 14.5px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+  }
+
+  .note-card ul {
+    padding-left: 20px;
+    margin-top: 8px;
+  }
+
+  .note-card li { margin-bottom: 6px; }
+
+  /* Code blocks */
+  .code-block {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 16px 0;
+  }
+
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: rgba(255,255,255,0.02);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .code-lang {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .code-block pre {
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+
+  .code-block .kw { color: var(--purple); }
+  .code-block .fn { color: var(--accent); }
+  .code-block .str { color: var(--green); }
+  .code-block .cm { color: var(--text-muted); font-style: italic; }
+  .code-block .num { color: var(--orange); }
+
+  /* Math blocks */
+  .math-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 20px 24px;
+    margin: 16px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    color: var(--accent);
+    letter-spacing: 0.5px;
+    overflow-x: auto;
+  }
+
+  /* Visualization placeholder */
+  .viz-placeholder {
+    background: var(--bg-card);
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 48px;
+    text-align: center;
+    margin: 16px 0;
+    transition: border-color 0.3s;
+    position: relative;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .viz-placeholder:hover { border-color: var(--accent-dim); }
+
+  .viz-placeholder .viz-icon {
+    font-size: 36px;
+    margin-bottom: 4px;
+    opacity: 0.5;
+  }
+
+  .viz-placeholder .viz-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .viz-placeholder .viz-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    max-width: 300px;
+  }
+
+  /* Interactive canvas demos */
+  .viz-canvas {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 16px 0;
+  }
+
+  .viz-canvas-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .viz-canvas-header span {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .viz-canvas canvas {
+    display: block;
+    width: 100%;
+    cursor: crosshair;
+  }
+
+  .viz-controls {
+    display: flex;
+    gap: 8px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .viz-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .viz-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .viz-btn.active {
+    background: var(--accent-glow);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Tag labels */
+  .tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .tag.supervised { border-color: rgba(96,165,250,0.3); color: var(--accent); }
+  .tag.regression { border-color: rgba(52,211,153,0.3); color: var(--green); }
+  .tag.classification { border-color: rgba(251,146,60,0.3); color: var(--orange); }
+  .tag.deep-learning { border-color: rgba(167,139,250,0.3); color: var(--purple); }
+  .tag.non-parametric { border-color: rgba(244,114,182,0.3); color: var(--pink); }
+
+  /* Grid layout for examples */
+  .example-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .example-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.25s;
+  }
+
+  .example-card:hover {
+    border-color: rgba(96, 165, 250, 0.2);
+    transform: translateY(-2px);
+  }
+
+  .example-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .example-card h5 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .example-card p {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  /* Scroll progress */
+  .scroll-progress {
+    position: fixed;
+    top: var(--header-h);
+    left: 0; right: 0;
+    height: 2px;
+    background: transparent;
+    z-index: 99;
+  }
+
+  .scroll-progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+    transition: width 0.1s linear;
+  }
+
+  /* Back to top */
+  .back-to-top {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    z-index: 80;
+    font-size: 18px;
+  }
+
+  .back-to-top.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .back-to-top:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Footer */
+  .footer {
+    padding: 40px 60px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .sidebar {
+      transform: translateX(-100%);
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    .main {
+      margin-left: 0;
+    }
+    .hero { padding: 48px 24px 40px; }
+    .hero h2 { font-size: 32px; }
+    .content-area { padding: 0 24px 60px; }
+    .footer { padding: 32px 24px; }
+    .menu-toggle { display: block; }
+    .header-meta { display: none; }
+  }
+
+  /* Intersection observer animations */
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-logo">
+    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+        <line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/>
+      </svg>
+    </button>
+    <div class="logo-icon">ML</div>
+    <h1>ML <span>Notebook</span></h1>
+  </div>
+  <div class="header-meta">v1.0 &middot; OMSCS ML4T</div>
+</header>
+
+<!-- SCROLL PROGRESS -->
+<div class="scroll-progress"><div class="scroll-progress-bar" id="progressBar"></div></div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Overview</div>
+    <a class="nav-item active" href="#home" data-algo="home" onclick="closeSidebar()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8l6-5.5L14 8M3.5 9v4.5h3.25v-3h2.5v3h3.25V9"/></svg>
+      Home
+    </a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Algorithms</div>
+    <a class="nav-item" href="#logistic-regression" data-algo="logistic" onclick="closeSidebar()">
+      <span class="nav-dot"></span> Logistic Regression
+    </a>
+    <a class="nav-item" href="#linear-regression" data-algo="linear" onclick="closeSidebar()">
+      <span class="nav-dot"></span> Linear Regression
+    </a>
+    <a class="nav-item" href="#knn" data-algo="knn" onclick="closeSidebar()">
+      <span class="nav-dot"></span> K-Nearest Neighbors
+    </a>
+    <a class="nav-item" href="#decision-tree" data-algo="decision-tree" onclick="closeSidebar()">
+      <span class="nav-dot"></span> Decision Tree
+    </a>
+    <a class="nav-item" href="#neural-network" data-algo="neural-network" onclick="closeSidebar()">
+      <span class="nav-dot"></span> Neural Network
+    </a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Resources</div>
+    <a class="nav-item" href="#footer-area" onclick="closeSidebar()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5"/><path d="M8 5.5v3l2 1.5"/></svg>
+      Changelog
+    </a>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-badge">📘 Personal Reference</div>
+    <h2>Machine Learning Notes &amp; Reference</h2>
+    <p>A curated collection of algorithms, intuition, math, code, and visualizations. Built as a living document for OMSCS ML4T and beyond.</p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-value">5</div>
+        <div class="stat-label">Algorithms</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">3</div>
+        <div class="stat-label">Categories</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">∞</div>
+        <div class="stat-label">To Learn</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="content-area">
+
+    <!-- ═══════════ LOGISTIC REGRESSION ═══════════ -->
+    <section class="algo-section reveal" id="logistic-regression">
+      <div class="algo-header">
+        <div class="algo-icon" style="background: rgba(96,165,250,0.12); color: var(--accent);">📐</div>
+        <div>
+          <h3>Logistic Regression</h3>
+          <div class="tags">
+            <span class="tag supervised">Supervised</span>
+            <span class="tag classification">Classification</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(this, 'logistic-notes')">Notes</button>
+        <button class="tab-btn" onclick="switchTab(this, 'logistic-viz')">Visualization</button>
+        <button class="tab-btn" onclick="switchTab(this, 'logistic-code')">Code</button>
+        <button class="tab-btn" onclick="switchTab(this, 'logistic-examples')">Examples</button>
+      </div>
+
+      <div class="tab-content active" id="logistic-notes">
+        <div class="note-card">
+          <h4>Core Intuition</h4>
+          <p>Logistic regression models the probability that an input belongs to a particular class. Despite its name, it's used for <strong>classification</strong>, not regression. It applies the sigmoid function to a linear combination of features to squash the output between 0 and 1.</p>
+        </div>
+        <div class="math-block">σ(z) = 1 / (1 + e<sup>−z</sup>) &nbsp;&nbsp;where&nbsp; z = w<sup>T</sup>x + b</div>
+        <div class="note-card">
+          <h4>Key Concepts</h4>
+          <ul>
+            <li><strong>Decision Boundary:</strong> The threshold (typically 0.5) where the class prediction flips.</li>
+            <li><strong>Log Loss (Cross-Entropy):</strong> The cost function minimized during training — penalizes confident wrong predictions heavily.</li>
+            <li><strong>Regularization:</strong> L1 (Lasso) or L2 (Ridge) added to prevent overfitting by penalizing large weights.</li>
+            <li><strong>Multiclass:</strong> One-vs-Rest (OvR) or Softmax extension for more than 2 classes.</li>
+          </ul>
+        </div>
+        <div class="math-block">J(w) = −(1/m) Σ [ y·log(ŷ) + (1−y)·log(1−ŷ) ]</div>
+        <div class="note-card">
+          <h4>Assumptions</h4>
+          <p>Logistic regression assumes a linear relationship between features and the log-odds of the outcome. It also assumes independence of observations and little to no multicollinearity among predictors.</p>
+        </div>
+      </div>
+
+      <div class="tab-content" id="logistic-viz">
+        <div class="viz-canvas">
+          <div class="viz-canvas-header">
+            <span>Interactive: Sigmoid Function</span>
+            <span>hover to explore</span>
+          </div>
+          <canvas id="sigmoidCanvas" width="800" height="300"></canvas>
+        </div>
+        <div class="viz-placeholder">
+          <div class="viz-icon">📊</div>
+          <div class="viz-title">Decision Boundary Visualization</div>
+          <div class="viz-desc">Add a 2D scatter plot showing the decision boundary separating two classes. Replace this placeholder with your own chart.</div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="logistic-code">
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">Python · sklearn</span>
+          </div>
+          <pre><span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> LogisticRegression
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> train_test_split
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> accuracy_score
+
+<span class="cm"># Split data</span>
+X_train, X_test, y_train, y_test = <span class="fn">train_test_split</span>(X, y, test_size=<span class="num">0.2</span>)
+
+<span class="cm"># Fit model</span>
+model = <span class="fn">LogisticRegression</span>(C=<span class="num">1.0</span>, max_iter=<span class="num">1000</span>)
+model.<span class="fn">fit</span>(X_train, y_train)
+
+<span class="cm"># Predict & evaluate</span>
+preds = model.<span class="fn">predict</span>(X_test)
+<span class="fn">print</span>(<span class="str">f"Accuracy: <span class="kw">{</span>accuracy_score(y_test, preds)<span class="kw">}</span>"</span>)</pre>
+        </div>
+      </div>
+
+      <div class="tab-content" id="logistic-examples">
+        <div class="example-grid">
+          <div class="example-card">
+            <div class="example-label">Use Case</div>
+            <h5>Email Spam Detection</h5>
+            <p>Classify emails as spam or not-spam using word frequency features. Binary classification with high interpretability.</p>
+          </div>
+          <div class="example-card">
+            <div class="example-label">Use Case</div>
+            <h5>Disease Diagnosis</h5>
+            <p>Predict the probability of disease presence from patient features. Output probabilities useful for medical decision thresholds.</p>
+          </div>
+          <div class="example-card">
+            <div class="example-label">Use Case</div>
+            <h5>Credit Default Prediction</h5>
+            <p>Estimate probability of loan default from financial features. Interpretable coefficients valuable for regulatory compliance.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ LINEAR REGRESSION ═══════════ -->
+    <section class="algo-section reveal" id="linear-regression">
+      <div class="algo-header">
+        <div class="algo-icon" style="background: rgba(52,211,153,0.12); color: var(--green);">📈</div>
+        <div>
+          <h3>Linear Regression</h3>
+          <div class="tags">
+            <span class="tag supervised">Supervised</span>
+            <span class="tag regression">Regression</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(this, 'linear-notes')">Notes</button>
+        <button class="tab-btn" onclick="switchTab(this, 'linear-viz')">Visualization</button>
+        <button class="tab-btn" onclick="switchTab(this, 'linear-code')">Code</button>
+        <button class="tab-btn" onclick="switchTab(this, 'linear-examples')">Examples</button>
+      </div>
+
+      <div class="tab-content active" id="linear-notes">
+        <div class="note-card">
+          <h4>Core Intuition</h4>
+          <p>Linear regression fits a hyperplane to the data that minimizes the sum of squared residuals between predictions and actual values. It's the foundation of regression analysis and assumes a linear relationship between inputs and output.</p>
+        </div>
+        <div class="math-block">ŷ = w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + ... + w<sub>n</sub>x<sub>n</sub> + b = Xw + b</div>
+        <div class="note-card">
+          <h4>Key Concepts</h4>
+          <ul>
+            <li><strong>Ordinary Least Squares (OLS):</strong> Closed-form solution via the normal equation: w = (X<sup>T</sup>X)<sup>−1</sup>X<sup>T</sup>y</li>
+            <li><strong>Gradient Descent:</strong> Iterative optimization alternative when data is large or not invertible.</li>
+            <li><strong>R² Score:</strong> Proportion of variance explained by the model (1.0 = perfect, 0 = same as mean).</li>
+            <li><strong>Regularized Variants:</strong> Ridge (L2), Lasso (L1), and ElasticNet combine both penalties.</li>
+          </ul>
+        </div>
+        <div class="math-block">MSE = (1/m) Σ (y<sub>i</sub> − ŷ<sub>i</sub>)²</div>
+        <div class="note-card">
+          <h4>Assumptions (LINE)</h4>
+          <p><strong>L</strong>inearity of relationship, <strong>I</strong>ndependence of residuals, <strong>N</strong>ormality of residual distribution, <strong>E</strong>qual variance (homoscedasticity). Violations of these can lead to biased or inefficient estimates.</p>
+        </div>
+      </div>
+
+      <div class="tab-content" id="linear-viz">
+        <div class="viz-canvas">
+          <div class="viz-canvas-header">
+            <span>Interactive: Best Fit Line</span>
+            <span>click to add points</span>
+          </div>
+          <canvas id="linearCanvas" width="800" height="350"></canvas>
+          <div class="viz-controls">
+            <button class="viz-btn" onclick="clearLinearCanvas()">Clear Points</button>
+            <button class="viz-btn" onclick="addRandomPoints()">Random Data</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="linear-code">
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Python · numpy</span></div>
+          <pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">class</span> <span class="fn">LinearRegression</span>:
+    <span class="kw">def</span> <span class="fn">fit</span>(self, X, y):
+        <span class="cm"># Normal equation: w = (X^T X)^-1 X^T y</span>
+        X_b = np.<span class="fn">c_</span>[np.<span class="fn">ones</span>(X.shape[<span class="num">0</span>]), X]
+        self.w = np.linalg.<span class="fn">pinv</span>(X_b.T @ X_b) @ X_b.T @ y
+        <span class="kw">return</span> self
+
+    <span class="kw">def</span> <span class="fn">predict</span>(self, X):
+        X_b = np.<span class="fn">c_</span>[np.<span class="fn">ones</span>(X.shape[<span class="num">0</span>]), X]
+        <span class="kw">return</span> X_b @ self.w</pre>
+        </div>
+      </div>
+
+      <div class="tab-content" id="linear-examples">
+        <div class="example-grid">
+          <div class="example-card">
+            <div class="example-label">Use Case</div>
+            <h5>Stock Price Prediction</h5>
+            <p>Predict next-day returns from momentum indicators. Foundation of many factor-based trading strategies in ML4T.</p>
+          </div>
+          <div class="example-card">
+            <div class="example-label">Use Case</div>
+            <h5>Housing Price Estimation</h5>
+            <p>Estimate home prices from square footage, bedrooms, location. Classic regression problem with interpretable features.</p>
+          </div>
+          <div class="example-card">
+            <div class="example-label">Use Case</div>
+            <h5>Portfolio Optimization</h5>
+            <p>Model expected returns as linear combinations of risk factors (CAPM, Fama-French). Coefficients represent factor betas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ KNN ═══════════ -->
+    <section class="algo-section reveal" id="knn">
+      <div class="algo-header">
+        <div class="algo-icon" style="background: rgba(251,146,60,0.12); color: var(--orange);">🎯</div>
+        <div>
+          <h3>K-Nearest Neighbors</h3>
+          <div class="tags">
+            <span class="tag supervised">Supervised</span>
+            <span class="tag classification">Classification</span>
+            <span class="tag regression">Regression</span>
+            <span class="tag non-parametric">Non-Parametric</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(this, 'knn-notes')">Notes</button>
+        <button class="tab-btn" onclick="switchTab(this, 'knn-viz')">Visualization</button>
+        <button class="tab-btn" onclick="switchTab(this, 'knn-code')">Code</button>
+        <button class="tab-btn" onclick="switchTab(this, 'knn-examples')">Examples</button>
+      </div>
+
+      <div class="tab-content active" id="knn-notes">
+        <div class="note-card">
+          <h4>Core Intuition</h4>
+          <p>KNN is a lazy learning algorithm — it stores all training data and makes predictions at query time by finding the K closest training examples and voting (classification) or averaging (regression) their labels. No explicit training phase.</p>
+        </div>
+        <div class="math-block">d(p, q) = √(Σ (p<sub>i</sub> − q<sub>i</sub>)²) &nbsp;&nbsp;(Euclidean Distance)</div>
+        <div class="note-card">
+          <h4>Key Concepts</h4>
+          <ul>
+            <li><strong>Choice of K:</strong> Small K → high variance, noisy boundaries. Large K → high bias, smoother boundaries. Use cross-validation to tune.</li>
+            <li><strong>Distance Metrics:</strong> Euclidean, Manhattan, Minkowski, or cosine similarity depending on data characteristics.</li>
+            <li><strong>Feature Scaling:</strong> Critical — features must be normalized or standardized since KNN is distance-based.</li>
+            <li><strong>Curse of Dimensionality:</strong> Performance degrades in high dimensions; distances become less meaningful.</li>
+            <li><strong>KD-Trees / Ball Trees:</strong> Data structures that speed up nearest neighbor lookup from O(n) to O(log n).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tab-content" id="knn-viz">
+        <div class="viz-canvas">
+          <div class="viz-canvas-header">
+            <span>Interactive: KNN Classification</span>
+            <span>click to add points</span>
+          </div>
+          <canvas id="knnCanvas" width="800" height="350"></canvas>
+          <div class="viz-controls">
+            <button class="viz-btn active" onclick="setKnnClass(0, this)">Class A (Blue)</button>
+            <button class="viz-btn" onclick="setKnnClass(1, this)">Class B (Orange)</button>
+            <button class="viz-btn" onclick="clearKnn()">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="knn-code">
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Python · from scratch</span></div>
+          <pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> collections <span class="kw">import</span> Counter
+
+<span class="kw">class</span> <span class="fn">KNNClassifier</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, k=<span class="num">3</span>):
+        self.k = k
+
+    <span class="kw">def</span> <span class="fn">fit</span>(self, X, y):
+        self.X_train, self.y_train = X, y
+
+    <span class="kw">def</span> <span class="fn">predict</span>(self, X):
+        <span class="kw">return</span> np.<span class="fn">array</span>([self.<span class="fn">_predict</span>(x) <span class="kw">for</span> x <span class="kw">in</span> X])
+
+    <span class="kw">def</span> <span class="fn">_predict</span>(self, x):
+        distances = np.<span class="fn">sqrt</span>(np.<span class="fn">sum</span>((self.X_train - x)**<span class="num">2</span>, axis=<span class="num">1</span>))
+        k_idx = np.<span class="fn">argsort</span>(distances)[:self.k]
+        k_labels = self.y_train[k_idx]
+        <span class="kw">return</span> Counter(k_labels).<span class="fn">most_common</span>(<span class="num">1</span>)[<span class="num">0</span>][<span class="num">0</span>]</pre>
+        </div>
+      </div>
+
+      <div class="tab-content" id="knn-examples">
+        <div class="example-grid">
+          <div class="example-card">
+            <div class="example-label">Use Case</div>
+            <h5>Recommendation Systems</h5>
+            <p>Find similar users or items using distance in feature space. Collaborative filtering is essentially KNN over user-item matrices.</p>
+          </div>
+          <div class="example-card">
+            <div class="example-label">Use Case</div>
+            <h5>Anomaly Detection</h5>
+            <p>Points far from their K nearest neighbors are potential outliers. Simple yet effective baseline for fraud detection.</p>
+          </div>
+          <div class="example-card">
+            <div class="example-label">ML4T Application</div>
+            <h5>KNN Learner</h5>
+            <p>Used as a non-parametric learner for stock prediction. Query a test point and average the Y-values of K nearest training points.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ DECISION TREE ═══════════ -->
+    <section class="algo-section reveal" id="decision-tree">
+      <div class="algo-header">
+        <div class="algo-icon" style="background: rgba(244,114,182,0.12); color: var(--pink);">🌳</div>
+        <div>
+          <h3>Decision Tree</h3>
+          <div class="tags">
+            <span class="tag supervised">Supervised</span>
+            <span class="tag classification">Classification</span>
+            <span class="tag regression">Regression</span>
+            <span class="tag non-parametric">Non-Parametric</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(this, 'dt-notes')">Notes</button>
+        <button class="tab-btn" onclick="switchTab(this, 'dt-viz')">Visualization</button>
+        <button class="tab-btn" onclick="switchTab(this, 'dt-code')">Code</button>
+        <button class="tab-btn" onclick="switchTab(this, 'dt-examples')">Examples</button>
+      </div>
+
+      <div class="tab-content active" id="dt-notes">
+        <div class="note-card">
+          <h4>Core Intuition</h4>
+          <p>Decision trees recursively split the feature space into regions by finding the feature and threshold that best separates the data at each node. Prediction is made by traversing the tree from root to leaf. Highly interpretable and the basis for powerful ensemble methods.</p>
+        </div>
+        <div class="note-card">
+          <h4>Splitting Criteria</h4>
+          <ul>
+            <li><strong>Information Gain (Entropy):</strong> Used in ID3/C4.5. Measures reduction in entropy after split. H(S) = −Σ p<sub>i</sub> log₂(p<sub>i</sub>)</li>
+            <li><strong>Gini Impurity:</strong> Used in CART. Measures probability of misclassification. Gini = 1 − Σ p<sub>i</sub>²</li>
+            <li><strong>Variance Reduction:</strong> For regression trees; split to minimize variance of target in child nodes.</li>
+            <li><strong>Correlation (ML4T):</strong> Choose feature with highest absolute correlation to Y. Split at median. JR Quinlan's approach.</li>
+          </ul>
+        </div>
+        <div class="math-block">Gini(S) = 1 − Σ p<sub>i</sub>² &nbsp;&nbsp;|&nbsp;&nbsp; Entropy(S) = −Σ p<sub>i</sub> log₂(p<sub>i</sub>)</div>
+        <div class="note-card">
+          <h4>Overfitting & Ensemble Methods</h4>
+          <ul>
+            <li><strong>Pruning:</strong> Pre-pruning (max_depth, min_samples) or post-pruning (cost-complexity) to reduce overfitting.</li>
+            <li><strong>Random Forest:</strong> Bagging + random feature subsets → reduces variance dramatically.</li>
+            <li><strong>AdaBoost:</strong> Sequential boosting that upweights misclassified examples each round.</li>
+            <li><strong>Gradient Boosting (XGBoost):</strong> Fits trees to residuals of previous iterations.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tab-content" id="dt-viz">
+        <div class="viz-placeholder">
+          <div class="viz-icon">🌳</div>
+          <div class="viz-title">Tree Structure Visualization</div>
+          <div class="viz-desc">Add an interactive tree diagram showing splits, thresholds, and leaf predictions. D3.js or a canvas rendering works well here.</div>
+        </div>
+        <div class="viz-placeholder">
+          <div class="viz-icon">🗺️</div>
+          <div class="viz-title">Decision Boundary Regions</div>
+          <div class="viz-desc">Show how the tree partitions 2D feature space into axis-aligned rectangular regions.</div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="dt-code">
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Python · ML4T DTLearner</span></div>
+          <pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">class</span> <span class="fn">DTLearner</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, leaf_size=<span class="num">1</span>):
+        self.leaf_size = leaf_size
+
+    <span class="kw">def</span> <span class="fn">add_evidence</span>(self, X, y):
+        self.tree = self.<span class="fn">_build_tree</span>(X, y)
+
+    <span class="kw">def</span> <span class="fn">_build_tree</span>(self, X, y):
+        <span class="kw">if</span> X.shape[<span class="num">0</span>] <= self.leaf_size:
+            <span class="kw">return</span> np.<span class="fn">array</span>([[<span class="num">-1</span>, np.<span class="fn">mean</span>(y), <span class="num">-1</span>, <span class="num">-1</span>]])
+        <span class="kw">if</span> np.<span class="fn">all</span>(y == y[<span class="num">0</span>]):
+            <span class="kw">return</span> np.<span class="fn">array</span>([[<span class="num">-1</span>, y[<span class="num">0</span>], <span class="num">-1</span>, <span class="num">-1</span>]])
+
+        <span class="cm"># Find best feature by correlation</span>
+        correlations = [<span class="fn">abs</span>(np.<span class="fn">corrcoef</span>(X[:, i], y)[<span class="num">0</span>,<span class="num">1</span>])
+                        <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(X.shape[<span class="num">1</span>])]
+        best_i = np.<span class="fn">nanargmax</span>(correlations)
+        split_val = np.<span class="fn">median</span>(X[:, best_i])
+
+        left_mask = X[:, best_i] <= split_val
+        <span class="kw">if</span> np.<span class="fn">all</span>(left_mask) <span class="kw">or</span> <span class="kw">not</span> np.<span class="fn">any</span>(left_mask):
+            <span class="kw">return</span> np.<span class="fn">array</span>([[<span class="num">-1</span>, np.<span class="fn">mean</span>(y), <span class="num">-1</span>, <span class="num">-1</span>]])
+
+        left = self.<span class="fn">_build_tree</span>(X[left_mask], y[left_mask])
+        right = self.<span class="fn">_build_tree</span>(X[~left_mask], y[~left_mask])
+
+        root = np.<span class="fn">array</span>([[best_i, split_val, <span class="num">1</span>, left.shape[<span class="num">0</span>] + <span class="num">1</span>]])
+        <span class="kw">return</span> np.<span class="fn">vstack</span>([root, left, right])</pre>
+        </div>
+      </div>
+
+      <div class="tab-content" id="dt-examples">
+        <div class="example-grid">
+          <div class="example-card">
+            <div class="example-label">ML4T</div>
+            <h5>DTLearner + BagLearner</h5>
+            <p>Combine decision trees with bootstrap aggregation to create a random forest learner for predicting stock returns from technical indicators.</p>
+          </div>
+          <div class="example-card">
+            <div class="example-label">Use Case</div>
+            <h5>Customer Churn Analysis</h5>
+            <p>Highly interpretable model showing which features (usage, tenure, support tickets) drive customer churn decisions.</p>
+          </div>
+          <div class="example-card">
+            <div class="example-label">Ensemble</div>
+            <h5>AdaBoost + Decision Stumps</h5>
+            <p>Boosting with depth-1 trees. Each round focuses on previously misclassified samples, building a strong classifier from weak ones.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ NEURAL NETWORK ═══════════ -->
+    <section class="algo-section reveal" id="neural-network">
+      <div class="algo-header">
+        <div class="algo-icon" style="background: rgba(167,139,250,0.12); color: var(--purple);">🧠</div>
+        <div>
+          <h3>Neural Network</h3>
+          <div class="tags">
+            <span class="tag supervised">Supervised</span>
+            <span class="tag deep-learning">Deep Learning</span>
+            <span class="tag classification">Classification</span>
+            <span class="tag regression">Regression</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(this, 'nn-notes')">Notes</button>
+        <button class="tab-btn" onclick="switchTab(this, 'nn-viz')">Visualization</button>
+        <button class="tab-btn" onclick="switchTab(this, 'nn-code')">Code</button>
+        <button class="tab-btn" onclick="switchTab(this, 'nn-examples')">Examples</button>
+      </div>
+
+      <div class="tab-content active" id="nn-notes">
+        <div class="note-card">
+          <h4>Core Intuition</h4>
+          <p>Neural networks are composed of layers of interconnected nodes (neurons). Each neuron applies a weighted sum of inputs, adds a bias, and passes through a non-linear activation function. The network learns by adjusting weights via backpropagation and gradient descent to minimize a loss function.</p>
+        </div>
+        <div class="math-block">a<sup>[l]</sup> = σ(W<sup>[l]</sup> · a<sup>[l-1]</sup> + b<sup>[l]</sup>)</div>
+        <div class="note-card">
+          <h4>Architecture Components</h4>
+          <ul>
+            <li><strong>Activation Functions:</strong> ReLU (max(0,z)), Sigmoid, Tanh, Softmax (output layer for classification).</li>
+            <li><strong>Loss Functions:</strong> Cross-entropy for classification, MSE for regression.</li>
+            <li><strong>Optimization:</strong> SGD, Adam (adaptive moment estimation), RMSProp, learning rate scheduling.</li>
+            <li><strong>Regularization:</strong> Dropout, batch normalization, weight decay, early stopping.</li>
+          </ul>
+        </div>
+        <div class="note-card">
+          <h4>Backpropagation</h4>
+          <p>The chain rule applied layer by layer to compute gradients of the loss with respect to each weight. Forward pass computes activations; backward pass computes gradients. This is the fundamental algorithm enabling deep learning.</p>
+        </div>
+        <div class="math-block">∂L/∂W<sup>[l]</sup> = ∂L/∂a<sup>[l]</sup> · ∂a<sup>[l]</sup>/∂z<sup>[l]</sup> · ∂z<sup>[l]</sup>/∂W<sup>[l]</sup></div>
+        <div class="note-card">
+          <h4>Common Architectures</h4>
+          <ul>
+            <li><strong>MLP:</strong> Fully connected layers. Universal function approximator.</li>
+            <li><strong>CNN:</strong> Convolutional layers for spatial data (images). Shared weights, pooling, translation invariance.</li>
+            <li><strong>RNN / LSTM:</strong> Sequential data processing. Hidden state carries temporal information.</li>
+            <li><strong>Transformer:</strong> Self-attention mechanism. Foundation of modern LLMs and sequence models.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tab-content" id="nn-viz">
+        <div class="viz-canvas">
+          <div class="viz-canvas-header">
+            <span>Interactive: Network Architecture</span>
+            <span>animated forward pass</span>
+          </div>
+          <canvas id="nnCanvas" width="800" height="400"></canvas>
+          <div class="viz-controls">
+            <button class="viz-btn active" onclick="setNNArch([3,4,4,2], this)">3-4-4-2</button>
+            <button class="viz-btn" onclick="setNNArch([4,6,6,3], this)">4-6-6-3</button>
+            <button class="viz-btn" onclick="setNNArch([2,5,5,5,1], this)">2-5-5-5-1</button>
+            <button class="viz-btn" onclick="pulseNN()">Pulse Signal</button>
+          </div>
+        </div>
+        <div class="viz-placeholder">
+          <div class="viz-icon">📉</div>
+          <div class="viz-title">Training Loss Curve</div>
+          <div class="viz-desc">Add a training vs validation loss plot showing convergence, overfitting detection, and early stopping point.</div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="nn-code">
+        <div class="code-block">
+          <div class="code-header"><span class="code-lang">Python · PyTorch</span></div>
+          <pre><span class="kw">import</span> torch
+<span class="kw">import</span> torch.nn <span class="kw">as</span> nn
+
+<span class="kw">class</span> <span class="fn">SimpleNet</span>(nn.Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, input_dim, hidden_dim, output_dim):
+        <span class="fn">super</span>().__init__()
+        self.net = nn.<span class="fn">Sequential</span>(
+            nn.<span class="fn">Linear</span>(input_dim, hidden_dim),
+            nn.<span class="fn">ReLU</span>(),
+            nn.<span class="fn">Dropout</span>(<span class="num">0.2</span>),
+            nn.<span class="fn">Linear</span>(hidden_dim, hidden_dim),
+            nn.<span class="fn">ReLU</span>(),
+            nn.<span class="fn">Linear</span>(hidden_dim, output_dim),
+        )
+
+    <span class="kw">def</span> <span class="fn">forward</span>(self, x):
+        <span class="kw">return</span> self.<span class="fn">net</span>(x)
+
+<span class="cm"># Training loop</span>
+model = <span class="fn">SimpleNet</span>(<span class="num">10</span>, <span class="num">64</span>, <span class="num">2</span>)
+optimizer = torch.optim.<span class="fn">Adam</span>(model.<span class="fn">parameters</span>(), lr=<span class="num">1e-3</span>)
+criterion = nn.<span class="fn">CrossEntropyLoss</span>()
+
+<span class="kw">for</span> epoch <span class="kw">in</span> <span class="fn">range</span>(<span class="num">100</span>):
+    preds = <span class="fn">model</span>(X_train)
+    loss = <span class="fn">criterion</span>(preds, y_train)
+    optimizer.<span class="fn">zero_grad</span>()
+    loss.<span class="fn">backward</span>()
+    optimizer.<span class="fn">step</span>()</pre>
+        </div>
+      </div>
+
+      <div class="tab-content" id="nn-examples">
+        <div class="example-grid">
+          <div class="example-card">
+            <div class="example-label">Application</div>
+            <h5>Image Classification</h5>
+            <p>CNNs achieve superhuman accuracy on image tasks. ResNet, VGG, and EfficientNet are landmark architectures.</p>
+          </div>
+          <div class="example-card">
+            <div class="example-label">Application</div>
+            <h5>Natural Language Processing</h5>
+            <p>Transformers power modern NLP — BERT for understanding, GPT for generation. Attention is all you need.</p>
+          </div>
+          <div class="example-card">
+            <div class="example-label">ML4T</div>
+            <h5>Trading Strategy Learner</h5>
+            <p>Neural nets can learn complex non-linear patterns in financial data. Feature engineering from technical indicators + deep learning for alpha generation.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /content-area -->
+
+  <footer class="footer" id="footer-area">
+    <span>ML Notebook &middot; Built for OMSCS ML4T</span>
+    <span>Last updated: <span id="lastUpdated"></span></span>
+  </footer>
+</main>
+
+<!-- BACK TO TOP -->
+<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ---- Navigation & Tabs ----
+function switchTab(btn, tabId) {
+  const section = btn.closest('.algo-section');
+  section.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  section.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Sidebar toggle (mobile)
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+function closeSidebar() {
+  if (window.innerWidth <= 900) {
+    document.getElementById('sidebar').classList.remove('open');
+  }
+}
+
+// Active nav on scroll
+const sections = document.querySelectorAll('.algo-section, .hero');
+const navItems = document.querySelectorAll('.nav-item');
+
+const observerOptions = { rootMargin: '-30% 0px -60% 0px' };
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      navItems.forEach(item => {
+        item.classList.toggle('active',
+          item.getAttribute('href') === '#' + id ||
+          (id === 'home' && item.getAttribute('href') === '#home')
+        );
+      });
+    }
+  });
+}, observerOptions);
+sections.forEach(s => observer.observe(s));
+
+// Reveal animations
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// Scroll progress
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  document.getElementById('progressBar').style.width = (scrollTop / docHeight * 100) + '%';
+  document.getElementById('backToTop').classList.toggle('visible', scrollTop > 400);
+});
+
+// Last updated
+document.getElementById('lastUpdated').textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+// ═══════════ VISUALIZATIONS ═══════════
+
+// ---- Sigmoid Canvas ----
+(function() {
+  const canvas = document.getElementById('sigmoidCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.scale(dpr, dpr);
+
+  let mouseX = null;
+
+  function sigmoid(z) { return 1 / (1 + Math.exp(-z)); }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const pad = 40;
+    const gw = W - pad * 2, gh = H - pad * 2;
+
+    // Grid
+    ctx.strokeStyle = '#1e2433';
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i <= 10; i++) {
+      const x = pad + (gw / 10) * i;
+      ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, pad + gh); ctx.stroke();
+      const y = pad + (gh / 10) * i;
+      ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(pad + gw, y); ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle = '#2a3040';
+    ctx.lineWidth = 1;
+    const midY = pad + gh / 2;
+    ctx.beginPath(); ctx.moveTo(pad, midY); ctx.lineTo(pad + gw, midY); ctx.stroke();
+    const midX = pad + gw / 2;
+    ctx.beginPath(); ctx.moveTo(midX, pad); ctx.lineTo(midX, pad + gh); ctx.stroke();
+
+    // Labels
+    ctx.fillStyle = '#555f75';
+    ctx.font = '11px IBM Plex Mono';
+    ctx.textAlign = 'center';
+    ctx.fillText('−6', pad, midY + 16);
+    ctx.fillText('0', midX, midY + 16);
+    ctx.fillText('6', pad + gw, midY + 16);
+    ctx.textAlign = 'right';
+    ctx.fillText('1.0', midX - 8, pad + 4);
+    ctx.fillText('0.5', midX - 8, midY + 4);
+    ctx.fillText('0.0', midX - 8, pad + gh + 4);
+
+    // Sigmoid curve
+    ctx.beginPath();
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 2.5;
+    for (let px = 0; px <= gw; px++) {
+      const z = (px / gw) * 12 - 6;
+      const s = sigmoid(z);
+      const x = pad + px;
+      const y = pad + gh - s * gh;
+      px === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // 0.5 dashed line
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(96,165,250,0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad, midY); ctx.lineTo(pad + gw, midY); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Hover tooltip
+    if (mouseX !== null && mouseX >= pad && mouseX <= pad + gw) {
+      const px = mouseX - pad;
+      const z = (px / gw) * 12 - 6;
+      const s = sigmoid(z);
+      const y = pad + gh - s * gh;
+
+      ctx.beginPath();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = 'rgba(96,165,250,0.4)';
+      ctx.moveTo(mouseX, pad + gh); ctx.lineTo(mouseX, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      ctx.arc(mouseX, y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#60a5fa';
+      ctx.fill();
+
+      ctx.fillStyle = '#e8ecf4';
+      ctx.font = '12px IBM Plex Mono';
+      ctx.textAlign = 'left';
+      const label = `z=${z.toFixed(2)}  σ=${s.toFixed(4)}`;
+      const tx = mouseX + 12;
+      const ty = y - 12;
+      ctx.fillStyle = 'rgba(10,12,16,0.85)';
+      ctx.fillRect(tx - 4, ty - 13, ctx.measureText(label).width + 8, 18);
+      ctx.fillStyle = '#60a5fa';
+      ctx.fillText(label, tx, ty);
+    }
+  }
+
+  canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    mouseX = (e.clientX - rect.left) * (W / rect.width);
+    draw();
+  });
+  canvas.addEventListener('mouseleave', () => { mouseX = null; draw(); });
+  draw();
+})();
+
+// ---- Linear Regression Canvas ----
+let linearPoints = [];
+(function() {
+  const canvas = document.getElementById('linearCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.scale(dpr, dpr);
+
+  window.drawLinear = function() {
+    ctx.clearRect(0, 0, W, H);
+    const pad = 32;
+
+    // Grid
+    ctx.strokeStyle = '#1e2433';
+    ctx.lineWidth = 0.5;
+    for (let i = 0; i <= 12; i++) {
+      const x = pad + ((W - pad*2) / 12) * i;
+      ctx.beginPath(); ctx.moveTo(x, pad); ctx.lineTo(x, H - pad); ctx.stroke();
+    }
+    for (let i = 0; i <= 8; i++) {
+      const y = pad + ((H - pad*2) / 8) * i;
+      ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+    }
+
+    // Points
+    linearPoints.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#34d399';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(52,211,153,0.3)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+
+    // Best fit line
+    if (linearPoints.length >= 2) {
+      const n = linearPoints.length;
+      let sx = 0, sy = 0, sxy = 0, sx2 = 0;
+      linearPoints.forEach(p => { sx += p.x; sy += p.y; sxy += p.x * p.y; sx2 += p.x * p.x; });
+      const m = (n * sxy - sx * sy) / (n * sx2 - sx * sx);
+      const b = (sy - m * sx) / n;
+
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(52,211,153,0.7)';
+      ctx.lineWidth = 2;
+      ctx.moveTo(pad, m * pad + b);
+      ctx.lineTo(W - pad, m * (W - pad) + b);
+      ctx.stroke();
+
+      // Residuals
+      linearPoints.forEach(p => {
+        const predY = m * p.x + b;
+        ctx.beginPath();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = 'rgba(52,211,153,0.2)';
+        ctx.lineWidth = 1;
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x, predY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+    }
+
+    if (linearPoints.length === 0) {
+      ctx.fillStyle = '#555f75';
+      ctx.font = '14px IBM Plex Mono';
+      ctx.textAlign = 'center';
+      ctx.fillText('Click to place data points', W / 2, H / 2);
+    }
+  };
+
+  canvas.addEventListener('click', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    linearPoints.push({
+      x: (e.clientX - rect.left) * (W / rect.width),
+      y: (e.clientY - rect.top) * (H / rect.height)
+    });
+    drawLinear();
+  });
+  drawLinear();
+})();
+
+function clearLinearCanvas() { linearPoints = []; drawLinear(); }
+function addRandomPoints() {
+  linearPoints = [];
+  const W = 800, H = 350;
+  for (let i = 0; i < 25; i++) {
+    const x = 60 + Math.random() * (W - 120);
+    const y = 50 + (x / W) * (H - 100) + (Math.random() - 0.5) * 100;
+    linearPoints.push({ x, y });
+  }
+  drawLinear();
+}
+
+// ---- KNN Canvas ----
+let knnPoints = [];
+let knnCurrentClass = 0;
+(function() {
+  const canvas = document.getElementById('knnCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.scale(dpr, dpr);
+
+  const colors = ['#60a5fa', '#fb923c'];
+
+  window.drawKnn = function() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = '#1e2433'; ctx.lineWidth = 0.5;
+    for (let i = 0; i <= 12; i++) {
+      const x = (W / 12) * i;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let i = 0; i <= 8; i++) {
+      const y = (H / 8) * i;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    knnPoints.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = colors[p.c];
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+      ctx.strokeStyle = colors[p.c] + '60';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    });
+
+    if (knnPoints.length === 0) {
+      ctx.fillStyle = '#555f75';
+      ctx.font = '14px IBM Plex Mono';
+      ctx.textAlign = 'center';
+      ctx.fillText('Select a class then click to add points', W / 2, H / 2);
+    }
+  };
+
+  canvas.addEventListener('click', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    knnPoints.push({
+      x: (e.clientX - rect.left) * (W / rect.width),
+      y: (e.clientY - rect.top) * (H / rect.height),
+      c: knnCurrentClass
+    });
+    drawKnn();
+  });
+  drawKnn();
+})();
+
+function setKnnClass(c, btn) {
+  knnCurrentClass = c;
+  btn.parentElement.querySelectorAll('.viz-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function clearKnn() { knnPoints = []; drawKnn(); }
+
+// ---- Neural Network Canvas ----
+let nnArch = [3, 4, 4, 2];
+let nnPulse = false;
+let nnPulseFrame = 0;
+(function() {
+  const canvas = document.getElementById('nnCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.scale(dpr, dpr);
+
+  const layerColors = ['#60a5fa', '#34d399', '#f472b6', '#fbbf24', '#a78bfa'];
+  const labels = ['Input', 'Hidden', 'Hidden', 'Hidden', 'Output'];
+
+  window.drawNN = function() {
+    ctx.clearRect(0, 0, W, H);
+    const pad = 80;
+    const layers = nnArch;
+    const nLayers = layers.length;
+    const layerSpacing = (W - pad * 2) / (nLayers - 1);
+    const maxNodes = Math.max(...layers);
+    const nodeR = Math.min(16, (H - 80) / (maxNodes * 2.5));
+
+    const positions = [];
+    layers.forEach((n, l) => {
+      const x = pad + l * layerSpacing;
+      const totalH = (n - 1) * (nodeR * 2.8);
+      const startY = H / 2 - totalH / 2;
+      const layerPos = [];
+      for (let i = 0; i < n; i++) {
+        layerPos.push({ x, y: startY + i * (nodeR * 2.8) });
+      }
+      positions.push(layerPos);
+    });
+
+    // Draw connections
+    for (let l = 0; l < nLayers - 1; l++) {
+      positions[l].forEach(from => {
+        positions[l + 1].forEach(to => {
+          const progress = nnPulse ? Math.max(0, Math.min(1, (nnPulseFrame - l * 15) / 20)) : 0;
+          ctx.beginPath();
+          ctx.moveTo(from.x, from.y);
+          ctx.lineTo(to.x, to.y);
+          if (nnPulse && progress > 0 && progress < 1) {
+            ctx.strokeStyle = `rgba(96, 165, 250, ${0.15 + progress * 0.4})`;
+            ctx.lineWidth = 1 + progress * 1.5;
+          } else {
+            ctx.strokeStyle = 'rgba(30, 36, 51, 0.6)';
+            ctx.lineWidth = 0.8;
+          }
+          ctx.stroke();
+        });
+      });
+    }
+
+    // Draw nodes
+    positions.forEach((layer, l) => {
+      const color = layerColors[l % layerColors.length];
+      const progress = nnPulse ? Math.max(0, Math.min(1, (nnPulseFrame - l * 15) / 15)) : 0;
+      layer.forEach(pos => {
+        if (nnPulse && progress > 0) {
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, nodeR + 6 * progress, 0, Math.PI * 2);
+          ctx.fillStyle = color + '15';
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, nodeR, 0, Math.PI * 2);
+        ctx.fillStyle = nnPulse && progress > 0.5 ? color + 'cc' : color + '40';
+        ctx.fill();
+        ctx.strokeStyle = color + '80';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      });
+
+      // Layer label
+      ctx.fillStyle = '#555f75';
+      ctx.font = '11px IBM Plex Mono';
+      ctx.textAlign = 'center';
+      const labelIdx = l === 0 ? 0 : l === nLayers - 1 ? nLayers - 1 : 1;
+      const label = l === 0 ? 'Input' : l === nLayers - 1 ? 'Output' : `Hidden ${l}`;
+      ctx.fillText(label, layer[0].x, H - 15);
+    });
+  };
+
+  function animate() {
+    if (nnPulse) {
+      nnPulseFrame++;
+      drawNN();
+      if (nnPulseFrame > nnArch.length * 15 + 30) {
+        nnPulse = false;
+        nnPulseFrame = 0;
+        drawNN();
+      } else {
+        requestAnimationFrame(animate);
+      }
+    }
+  }
+
+  window.pulseNN = function() {
+    nnPulse = true;
+    nnPulseFrame = 0;
+    animate();
+  };
+
+  window.setNNArch = function(arch, btn) {
+    nnArch = arch;
+    nnPulse = false;
+    nnPulseFrame = 0;
+    if (btn) {
+      btn.parentElement.querySelectorAll('.viz-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    drawNN();
+  };
+
+  drawNN();
+})();
+</script>
+</body>
+</html>
